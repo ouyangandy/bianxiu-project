@@ -36,12 +36,12 @@ function home(params) {
   const shown = records
     .filter((w) => cat === "全部" || cat === w.category)
     .slice(0, 3);
-  return `${homeCarousel()}
-<section id="collection" class="wrap collection"><div class="sectionrow"><div><small class="overline"><i></i> CURATED COLLECTION</small><h2>馆藏精选</h2></div>${link("/works", "浏览全部作品", "textlink")}</div>${chips(cat, "/")}<div class="artgrid">${shown.map(tile).join("") || empty("此分类暂无公开展品")}</div></section>
-<section class="wrap home-film" aria-labelledby="film-title">
+  return `<section class="wrap home-film" aria-labelledby="film-title">
   <div class="film-heading"><small class="overline"><i></i> MUSEUM FILM</small><h2 id="film-title">汴绣影像</h2></div>
   <div class="film-frame"><video controls autoplay muted playsinline loop preload="metadata" aria-label="汴绣影像"><source src="${new URL("../../../汴绣2.mp4", import.meta.url).href}" type="video/mp4">当前浏览器无法播放此视频。</video></div>
 </section>
+${homeCarousel()}
+<section id="collection" class="wrap collection"><div class="sectionrow"><div><small class="overline"><i></i> CURATED COLLECTION</small><h2>馆藏精选</h2></div>${link("/works", "浏览全部作品", "textlink")}</div>${chips(cat, "/")}<div class="artgrid">${shown.map(tile).join("") || empty("此分类暂无公开展品")}</div></section>
 <section class="serviceband"><div class="wrap"><small class="overline"><i></i> MUSEUM SERVICES</small><h2>文化服务</h2><div class="services">${[
     ["/culture", "book", "汴绣文化", "从题材与针法，读懂一幅绣作。"],
     ["/verify", "seal", "数字证书查验", "凭编号查看作品档案与签发状态。"],

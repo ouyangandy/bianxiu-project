@@ -192,8 +192,10 @@ svg {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #344337;
+  background: #172923;
   color: #faf5e7;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px #23322822;
 }
 .herobg,
 .heroink {
@@ -212,27 +214,25 @@ svg {
   object-fit: cover;
   object-position: center 53%;
   opacity: 0;
-
 }
 .herobg img.current { opacity: 1; }
-.hero[data-direction="next"] { --slide-enter: 100%; --slide-exit: -30%; }
-.hero[data-direction="prev"] { --slide-enter: -100%; --slide-exit: 30%; }
+.hero[data-direction="next"] { --slide-enter: 2%; }
+.hero[data-direction="prev"] { --slide-enter: -2%; }
 .hero[data-direction] .herobg img.current {
   z-index: 2;
-  animation: hero-unfold .92s cubic-bezier(.22,.76,.18,1) both;
-  box-shadow: 0 0 36px #19231ed9;
+  animation: hero-reveal .75s ease-out both;
 }
 .hero[data-direction] .herobg img.leaving {
   z-index: 1;
-  animation: hero-recede .92s cubic-bezier(.22,.76,.18,1) both;
+  animation: hero-hold .75s step-end both;
 }
-@keyframes hero-unfold {
-  from { transform: translateX(var(--slide-enter)); }
-  to { transform: translateX(0); }
+@keyframes hero-reveal {
+  from { opacity: 0; transform: translateX(var(--slide-enter)) scale(1.05); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes hero-recede {
-  from { opacity: 1; transform: translateX(0) scale(1); }
-  to { opacity: 0; transform: translateX(var(--slide-exit)) scale(.93); }
+@keyframes hero-hold {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero[data-direction] .herobg img { animation: none !important; }
@@ -260,15 +260,21 @@ svg {
 .slide-play[data-paused="true"] .pause-glyph { display: none; }
 .slide-play[data-paused="true"] .play-glyph { display: inline; }
 .hero .hero-caption {
-  padding: 6px 8px;
+  min-height: 44px;
+  padding: 0 12px;
   cursor: zoom-in;
-  background: #1c302aa6;
-  border-radius: 3px;
+  background: #172a23cc;
+  border: 1px solid #d5c29c66;
+  border-radius: 4px;
+}
+.hero .hero-caption:hover {
+  border-color: #eed6a4;
+  background: #263e34;
 }
 .home-film {
-  padding: 0 0 clamp(35px, 5vw, 70px);
+  padding-block: clamp(20px, 4vw, 45px) clamp(20px, 3vw, 36px);
 }
-.film-heading { border-top: 1px solid var(--line); padding: 26px 0 18px; }
+.film-heading { padding-bottom: 14px; }
 .film-heading h2 { margin-top: 8px; }
 .film-frame {
   background: #18211d;
@@ -285,21 +291,15 @@ svg {
 }
 .heroink {
   background:
-    linear-gradient(
-      90deg,
-      rgba(21, 36, 32, 0.95) 0%,
-      rgba(25, 40, 35, 0.84) 22%,
-      rgba(31, 42, 35, 0.36) 48%,
-      rgba(29, 36, 26, 0.04) 78%
-    ),
-    linear-gradient(0deg, rgba(20, 31, 25, 0.55), transparent 23%);
+    linear-gradient(90deg, #132721fa, #163027cc 29%, #192e2659 56%, #1b2a2010 85%),
+    linear-gradient(0deg, #0e1f18f2, transparent 32%);
 }
 .hero-inner {
   position: relative;
   min-height: clamp(440px, 36.1vw, 555px);
   display: flex;
   align-items: center;
-  padding: 34px 0 66px;
+  padding: 34px 0 90px;
 }
 .hero-copy {
   padding-top: 2px;
@@ -317,8 +317,7 @@ svg {
   letter-spacing: 0.25em;
 }
 .eyebrow i,
-.overline i,
-.hero-caption i {
+.overline i {
   width: 30px;
   height: 1px;
   background: currentColor;
@@ -376,54 +375,73 @@ svg {
 }
 .hero-bottom {
   position: absolute;
-  bottom: 21px;
+  bottom: 18px;
   left: 0;
   right: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 10px;
+  border-top: 1px solid #ead8b44d;
 }
 .slide-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
-.slide-controls button {
-  width: 27px;
-  height: 27px;
+.slide-controls > button {
+  width: 44px;
+  height: 44px;
   border: 1px solid #c6bda770;
+  background: #172a23b3;
   color: #ede6cb;
   border-radius: 50%;
   display: grid;
   place-content: center;
 }
+.slide-controls > button:hover {
+  border-color: #eed6a4;
+  background: #263e34;
+}
 .slide-controls svg {
-  width: 12px;
+  width: 16px;
 }
-.slide-controls span,
+.slide-indicators {
+  display: flex;
+}
+.slide-indicators button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 4px;
+}
+.slide-indicators button::after {
+  content: "";
+  width: 100%;
+  height: 2px;
+  background: #f4e9ca8c;
+  transition: background-color .2s;
+}
+.slide-indicators button:hover::after,
+.slide-indicators button[aria-current]::after {
+  background: #ffe1a3;
+}
+.slide-indicators button[aria-current]::after {
+  height: 3px;
+}
 .hero-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #faf5e7;
+  letter-spacing: .06em;
+}
+.hero-caption-action {
   font-size: 12px;
-  color: #f4e9ca;
-  letter-spacing: 0.11em;
-}
-.slide-controls span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: Georgia, serif;
-}
-.slide-controls i {
-  width: 18px;
-  height: 1px;
-  background: #c3b494;
-}
-.hero-caption {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.hero-caption i {
-  width: 24px;
+  color: #ead8b4;
 }
 .collection,
 .serviceband {
@@ -915,7 +933,9 @@ dialog .actions {
     object-position: 65% center;
   }
   .heroink {
-    background: linear-gradient(90deg, #172d28ea, #1c332abe 45%, #2633263d);
+    background:
+      linear-gradient(90deg, #172d28f0, #1c332ac4 45%, #26332652),
+      linear-gradient(0deg, #0e1f18f2, transparent 35%);
   }
   .hero h1 {
     font-size: 60px;
@@ -923,10 +943,6 @@ dialog .actions {
   .hero-copy > p {
     font-size: 14px;
     max-width: 27em;
-  }
-  .hero-caption {
-    font-size: 11px;
-    gap: 4px;
   }
   .collection,
   .serviceband {
@@ -990,9 +1006,10 @@ dialog .actions {
 @media (max-width: 480px) {
   .hero-inner {
     min-height: 425px;
+    padding-bottom: 130px;
   }
   .hero h1 {
-    font-size: 54px;
+    font-size: clamp(38px, 11vw, 54px);
   }
   .hero-copy > p {
     max-width: 22em;
@@ -1019,8 +1036,13 @@ dialog .actions {
   .filterbar .search input {
     flex: 1;
   }
-  .hero-caption i {
-    display: none;
+  .hero-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .slide-indicators button {
+    width: clamp(34px, 10vw, 44px);
   }
   footer > p {
     text-align: left;

@@ -38,7 +38,7 @@ function introduction(slide) {
 }
 
 export function homeCarousel() {
-  return `<section class="hero" aria-label="汴绣主题展览">
+  return `<section class="wrap hero" aria-label="汴绣主题展览">
     <div class="herobg" aria-hidden="true">${slides.map(({image}, i) =>
       `<img src="${artPath(image)}" alt="" class="${i === 0 ? "current" : ""}" decoding="async">`
     ).join("")}</div>
@@ -53,11 +53,15 @@ export function homeCarousel() {
       <div class="hero-bottom">
         <div class="slide-controls">
           <button type="button" data-step="-1" aria-label="上一幅主题图">${icon("prev")}</button>
-          <span><b data-count>01</b><i></i>03</span>
+          <div class="slide-indicators" role="group" aria-label="选择主题图">
+            ${slides.map(({title}, i) =>
+              `<button type="button" data-slide="${i}" aria-label="切换至${esc(title)}"${i === 0 ? ' aria-current="true"' : ""}></button>`
+            ).join("")}
+          </div>
           <button type="button" data-step="1" aria-label="下一幅主题图">${icon("next")}</button>
           <button type="button" class="slide-play" data-toggle aria-label="暂停自动切换"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path class="pause-glyph" d="M4 2h3v12H4zm5 0h3v12H9z"/><path class="play-glyph" d="M4 2l9 6-9 6z"/></svg></button>
         </div>
-        <button type="button" class="hero-caption" data-open-slide><span data-title>青绿山水</span> · 作品介绍</button>
+        <button type="button" class="hero-caption" data-open-slide><span data-title>青绿山水</span><span class="hero-caption-action">作品介绍</span>${icon("next")}</button>
       </div>
     </div>
   </section>`;
@@ -71,16 +75,20 @@ export function mountHomeCarousel(hero) {
   let mounted = true;
   const toggle = hero.querySelector("[data-toggle]");
   const images = hero.querySelectorAll(".herobg img");
+  const indicators = hero.querySelectorAll("[data-slide]");
 
   function select(next) {
     const previous = index;
+    const selected = (next + slides.length) % slides.length;
+    if (selected === previous) return;
     hero.dataset.direction = next > index ? "next" : "prev";
-    index = (next + slides.length) % slides.length;
+    index = selected;
     images.forEach((image, i) => {
       image.classList.toggle("leaving", i === previous);
       image.classList.toggle("current", i === index);
     });
-    hero.querySelector("[data-count]").textContent = String(index + 1).padStart(2, "0");
+    indicators[previous].removeAttribute("aria-current");
+    indicators[index].setAttribute("aria-current", "true");
     hero.querySelector("[data-title]").textContent = slides[index].title;
     hero.querySelector(".hero-open").ariaLabel = "查看" + slides[index].title + "作品介绍";
   }
@@ -107,6 +115,8 @@ export function mountHomeCarousel(hero) {
       viewing = false;
     } else if (button.hasAttribute("data-step")) {
       select(index + Number(button.dataset.step));
+    } else if (button.hasAttribute("data-slide")) {
+      select(Number(button.dataset.slide));
     } else if (button === toggle) {
       paused = !paused;
     }
